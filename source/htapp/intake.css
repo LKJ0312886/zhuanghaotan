@@ -1,0 +1,37 @@
+.hIntake{min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.hIntake .iqSum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px;padding:14px 16px;background:#eef4ee;border-radius:11px;margin-bottom:15px}
+.hIntake .iqSum>div{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.hIntake .iqSum strong{font-size:23px;letter-spacing:-.3px;line-height:1.4;display:block;color:#163f36}
+.hIntake .iqRust,.hIntake #iqError{color:#953f19}
+.hIntake .iqCity,.hIntake .iqCity label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.hIntake .iqCity input{flex:1 1 115px}
+.hIntake .iqCity select{min-width:116px;max-width:100%}
+.hIntake #iqPlace{display:block;margin:7px 0 14px}
+.hIntake .iqNotice{background:#fff2df;border-left:3px solid #ab502a;padding:7px 10px;border-radius:3px}
+.hIntake .iqGroup{border-top:1px solid #dedfd6;padding:6px 0}
+.hIntake summary{cursor:pointer;color:#5e6055;padding:4px 0;font-size:13px}
+.hIntake .iqGroup>summary{font-weight:600;color:#173c34;font-size:14px}
+.hIntake .iqPage{display:grid;grid-template-columns:1fr auto;gap:0 10px;border-top:1px dashed #dedfd6;padding:7px 3px;align-items:start}
+.hIntake .iqPage span{min-width:0;overflow-wrap:anywhere}
+.hIntake .iqPage b{max-width:235px}
+.hIntake .iqPic{grid-column:1/-1;min-width:0}
+.hIntake .iqPic>div{max-height:42dvh;overflow:auto;background:#f1f1ed}
+.hIntake .iqPic img,.hIntake .iqPic canvas{display:block;width:100%;height:auto;cursor:zoom-in}
+.hIntake .iqPic canvas{width:max(650px,100%);cursor:default;background:white}
+.hIntake .iqPic img.iqLarge{width:1100px;max-width:none;cursor:zoom-out}
+.hIntake .iqEdit{border:1px solid #dfdfd5;border-radius:10px;margin:10px 0;padding:12px 14px;min-width:0}
+.hIntake .iqEdit>b{display:block;font-size:16px}
+#inside .hIntake .iqEdit p{margin:6px 0;font-size:13px}
+.hIntake .iqFields{display:grid;grid-template-columns:1fr .86fr 1fr 1.22fr;gap:7px;margin:8px 0}
+.hIntake .iqFields label,.hIntake .iqText label{display:block;min-width:0;color:#667069;font-size:12px}
+.hIntake .iqFields input,.hIntake .iqText input{color:#213b33;display:block;width:100%;padding:8px 6px;margin-top:4px;font-size:15px}
+.hIntake .iqRowActions,.hIntake #iqNav,.hIntake .iqActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.hIntake .iqRowActions button,.hIntake #iqNav button{padding:7px 3px;color:#236657;font-size:13px}
+.hIntake .iqRowActions button[data-confirm]{color:#94431c}
+.hIntake .iqTip{color:#596761}
+.hIntake .iqActions{position:static;bottom:-24px;background:white;border-top:1px solid #e2e2da;padding:12px 0 8px;margin-top:10px}
+.hIntake .iqActions button{padding:10px 11px;min-height:43px}
+@media(max-width:820px){.hIntake .iqActions{bottom:-17px}.hIntake input,.hIntake select,.hIntake .iqFields input,.hIntake .iqText input{font-size:16px}}
+@media(max-width:480px){.hIntake .iqFields{grid-template-columns:1fr 1fr}.hIntake .iqPage{grid-template-columns:1fr}.hIntake .iqSum{padding:10px 12px}.hIntake .iqEdit{padding:10px 12px}.hIntake .iqActions button{flex:1 1 auto}.hIntake .iqActions{bottom:-15px}.hIntake .iqCity label{flex:1 1 100%}.hIntake .iqCity select{flex:1}.hIntake .iqActions button.primary{padding-left:6px;padding-right:6px}}
+
+

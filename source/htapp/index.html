@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>装好谈 · 装修报价与谈判助手</title><link rel="stylesheet" href="main.css"><link rel="stylesheet" href="intake.css"><link rel="stylesheet" href="revision.css"><link rel="stylesheet" href="ht.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="account.css"></head>
+<body>
+<header id="shellHeader"><div class="shell bar"><button id="home" class="brand" aria-label="装好谈首页"><svg viewBox="0 0 44 44" width="41" height="41" fill="none" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="13" fill="#19463b"/><path d="M10 20 22 10l12 10v9a3 3 0 0 1-3 3H20l-6 4v-4a4 4 0 0 1-4-4Z" stroke="#fff6df" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 23 3.5 3.5 7-7" stroke="#f9b279" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>装好谈</button>
+<nav><button id="mainNav" class="active">我的报价</button><button id="house">房屋核查 ↗</button><button id="sources">数据与规则</button><button id="howTo" aria-haspopup="dialog"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.4"/><path stroke-linecap="round" d="M7.6 7.5a2.4 2.4 0 1 1 4.2 1.6c-.8.8-1.8 1-1.8 2.3M10 14v.2"/></svg>使用说明</button></nav>
+<div class="accessBar"><button id="sessions" class="quiet">我的进度</button><button id="accountBtn" class="primary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></svg><span id="accountLabel">登录 / 注册</span></button></div><input type="file" hidden id="logFile" accept=".json"></div></header>
+<main class="shell" id="shellMain">
+<section id="intro">
+<aside id="quickLesson" hidden aria-label="新手教程">
+  <svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"><path d="M14 7Q9 4 2 5v17q7-1 12 2 5-3 12-2V5q-7-1-12 2v17M6 10l5 1m-5 3 5 1m6-2 2 2 4-5"/></svg>
+  <div><b>新手教程</b><span>跟着一份样单，练习查重、询价和核对改价。</span></div>
+  <button id="startLesson" aria-haspopup="dialog">开始练习 <span aria-hidden="true">→</span></button>
+  <button id="skipLesson">跳过</button>
+</aside>
+<div class="caseDesk">
+<section class="deskStart">
+<h1>核对装修报价单</h1>
+<p class="opening">先看看哪些钱还没算清。拿到改过的报价后，<br class="deskBreak">再逐项核对装修公司答应的条件。</p>
+<div class="drop" id="drop">
+<svg width="38" height="42" viewBox="0 0 38 42" fill="none" aria-hidden="true"><path d="M5 1h18l10 10v29H5zM23 1v10h10M11 18h15M11 25h8M11 32h6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M27 25v11m-5.5-5.5h11" stroke="#aa542d" stroke-width="2"/></svg>
+<div><button id="choose" class="primary">选择报价单</button><p>支持 Excel、PDF、CSV 和多张照片</p></div><input type="file" hidden id="quoteFile" multiple accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,.txt"></div>
+<div class="deskActions"><button class="link" id="pasteBtn">粘贴表格</button><span></span><button class="link" id="intent">设置预算和用料要求</button></div>
+<div class="deskNote"><label><input type="checkbox" id="remember" checked> 在此浏览器自动保存</label><button id="resumeLast" class="link" hidden>继续上次沟通</button></div>
+<div class="sampleLine"><button id="askWithoutFile" type="button">只有总价？先问明细 →</button><button id="try">试用一份 80 行的样单 →</button></div>
+</section>
+<article class="quoteProof">
+<div class="casePhoto"><img src="people.jpg" alt="师傅正在处理墙面"><span>上海住宅 · 模拟报价</span></div>
+<div class="receipt">
+<p>装修公司说，批腻子那笔 3,840 元已经取消了。</p>
+<h2>总价怎么只少了 1,840 元？</h2>
+<table><thead><tr><th>项目</th><th>原报价</th><th>修改后</th></tr></thead>
+<tbody><tr><td>客厅批腻子</td><td>3,840</td><td>不再单列</td></tr>
+<tr><td>工程管理</td><td>7,500</td><td class="rose">9,500</td></tr>
+<tr><th>整单合计</th><th>210,218</th><th>208,378</th></tr></tbody></table>
+<div class="receiptFoot"><button id="jumpRev">查看模拟改价摘要 →</button><small>单位　元</small></div>
+</div></article>
+</div>
+</section>
+<section id="results" hidden>
+<div class="resultHead row"><div><p class="eyebrow" id="fileLabel"></p><h1 id="rTitle">签约前，先核对这几笔</h1></div><div class="actions"><button id="editIntent" class="quiet">预算与要求</button><button class="quiet" id="review">核对原单</button><button class="link" id="saveState">本机保存</button><button class="primary" id="replace">换一份报价</button></div></div>
+<div class="row tabs"><div><button id="resultTab">报价明细</button><button id="dealTab">和施工方沟通</button><button id="revTab">改价复审</button><button id="signTab">签约前核对</button><button id="report">核价报告</button><button id="contract">补充协议</button></div><span id="orderStatus"></span></div>
+<div id="talk" hidden></div><div id="rev" hidden></div><div id="sign" hidden></div>
+<div id="summary"><div id="warning" hidden></div>
+<div class="metrics" id="metrics"></div><div id="areaPanel"></div><div id="extra"></div>
+<div id="payStrip" class="row"><div><strong id="htNext">和施工方沟通</strong><p>先看每类的第一项。展开下方明细，可复制要问的问题。</p></div><div class="actions"><button id="buy" class="link">查看签约服务</button><button class="primary" id="startDeal">起草询价消息 →</button></div></div></div>
+<div id="analysis"><div id="filters"></div><div class="split"><div class="sheet"><div class="row tableHd"><b>报价明细</b><small id="count"></small></div><div id="items"></div></div><div class="evidence" id="detail"></div></div></div>
+<div id="docs" hidden><div class="row docTools"><div class="actions"><button id="settings" class="quiet">修改签约信息与上限</button><button id="copyDoc" class="quiet">复制全文</button></div><div class="actions"><button class="quiet" id="downloadDoc">下载可编辑版</button><button class="primary" id="printDoc">打印 / 存为 PDF</button></div></div><article class="document" id="document"></article></div>
+</section>
+<div id="status" role="status" hidden></div>
+<footer class="row"><span>装好谈　/　装修报价核对</span><span>报价单在本机读取　　<a href="https://www.snzsxh.com/node/25940" target="_blank" rel="noopener">上海人工费参考表 ↗</a></span></footer>
+</main>
+<dialog id="modal"><div class="row modalTop"><h2 id="modalTitle"></h2><button class="link" id="formHelp" aria-haspopup="dialog" hidden>使用说明</button><button id="dismiss" class="quiet">关闭</button></div><div id="inside"></div></dialog>
+<dialog id="houseWin"><div class="row modalTop"><b>房屋核查　 /　 现场记录</b><button id="leaveHouse" class="primary">返回装好谈</button></div><iframe id="houseFrame" title="房屋核查"></iframe></dialog>
+<dialog id="handbook" aria-labelledby="guideName">
+  <div class="guideTop"><h2 id="guideName" tabindex="-1">使用说明</h2><span id="guideCount"></span><button id="guideExit">关闭</button></div>
+  <div id="manualPane">
+    <button id="replayLesson"><b>重看新手教程</b><span>用样单练习 4 步　→</span></button>
+    <div class="guideFind"><input type="search" id="guideQuery" placeholder="查找问题，如照片、比价、备份" aria-label="搜索使用说明" autocomplete="off"><button id="guideClear" hidden>清空</button></div>
+    <div id="guideAnswers"></div>
+    <p id="guideEmpty" role="status" hidden>没找到相关说明。换个短词试试，或清空搜索查看全部问题。</p>
+  </div>
+  <div id="lessonPane" hidden>
+    <ol id="guideRail" aria-label="练习步骤"><li>导入报价</li><li>查看明细</li><li>记录约定</li><li>改价复审</li></ol>
+    <div id="lessonPage" aria-live="polite"></div>
+    <div class="lessonControls"><button id="guidePrev" class="quiet">上一步</button><button id="guideNext" class="primary">下一步</button></div>
+  </div>
+</dialog>
+<dialog id="accountDialog" aria-labelledby="accountTitle">
+ <div class="accountHeading"><h2 id="accountTitle">本机账号</h2><button id="accountClose" aria-label="关闭账号窗口">关闭</button></div>
+ <div id="accountContent"></div>
+ <p id="accountNotice" role="status" aria-live="polite"></p>
+</dialog>
+<script src="sample.js"></script><script src="audit.js"></script><script src="documents.js"></script><script src="compare.js"></script><script src="vendor/import-deps.js"></script><script src="import.js"></script><script src="intake.js"></script><script src="revision.js"></script><script src="exchange.js"></script><script src="assist.js"></script><script src="deal.js"></script><script src="main.js"></script><script src="guide.js"></script><script src="account.js"></script>
+</body></html>
