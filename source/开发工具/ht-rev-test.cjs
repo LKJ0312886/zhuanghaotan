@@ -7,7 +7,7 @@ require('../htapp/audit.js');
 require('../htapp/revision.js');
 const {Revision:R,SAMPLE:s,QuoteImport:I}=window;
 const f=R.sample(),samplePromises=R.samplePromises();
-const file=require('node:path').join(__dirname,'../示例报价/装好谈-模拟改价单.csv');
+const file=require('node:path').join(__dirname,'../视频复现/装好谈-模拟改价单.csv');
 const csv='\ufeff项目名称,单位,数量,单价,合价,规格及说明\r\n'+f.rows.map(r=>['name','unit','qty','price','amount','note'].map(k=>String(r[k]).includes(',')?'"'+r[k].replace(/"/g,'""')+'"':r[k]).join(',')).join('\r\n')+'\r\n总计,,,,208378,\r\n';
 assert.ok(fs.existsSync(file),'缺少改价样例');
 const parsed=I.text(fs.readFileSync(file,'utf8')),base={...s,sample:true,revision:f};

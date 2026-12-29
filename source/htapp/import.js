@@ -70,7 +70,7 @@ window.QuoteImport=(()=>{
  const headings={
   name:/^(?:项目|预算项目|项目名称|内容|工种|材料|材料名称|名称|名称及规格|施工内容|分项名称|工程内容|工序名称|费用名称|收费项目|工作内容|装修内容|项目内容|项目名称及规格|项目名称规格|(?:分项|工程|装修|清单|工艺|施工|装饰|工作|装饰工程|装饰装修|服务|费用|材料|报价|预算|价格|子目|定额)(?:项目)?(?:名称|项目|明细|项目名称|项目内容|内容))$/,
   qty:/^(?:数量|(?:施工|计划|预算|改造|实际|清单|合同|设计|估算|核定|本次)?工程量|工程数量|暂估数量|用量|面积|预估数量|工程用量|预估工程量|计量|合计数量|施工面积|数量工程量|工程量数量|qty)(?:㎡|m²|m2|米|平米|平方米|m|项)?$/,
-  price:/^(?:含税综合单价|综合单价|单价|报价单价|合同单价|预算单价|全包单价|总单价|单价合计|含税单价|不含税单价|材料单价|主材单价|人工单价|单价含税|单价人民币|单位价格|price)(?:㎡|m²|m2|米|平米|平方米|m|项)?$/,
+  price:/^(?:折算综合单价|含税综合单价|综合单价|单价|报价单价|合同单价|预算单价|全包单价|总单价|单价合计|含税单价|不含税单价|材料单价|主材单价|人工单价|单价含税|单价人民币|单位价格|price)(?:㎡|m²|m2|米|平米|平方米|m|项)?$/,
   amount:/^(?:金额|合价|总价|合计|小计|费用|预估金额|项目合价|合计价|合计金额|总金额|金额小计|金额合计|合计总价|人民币金额|含税金额|工程造价|预算金额|预算合价|合计费用|工程总价|总计|合计人民币|项目金额|报价金额|报价合计|含税合价|综合合价|amount|total)$/,
   unit:/^(?:单位|工程单位|计价单位|计量单位|单位名称|项目单位|unit)$/,
   index:/^(?:序号|编号|项目编号|条目|序|项次|序列号|序列|no\.?|id)$/,
@@ -175,6 +175,7 @@ window.QuoteImport=(()=>{
     const rest=a.flatMap((v,k)=>{
      if(!v||[map.name,map.index,map.location,map.unit,map.qty,map.price,map.amount].includes(k))return [];
      const title=map.labels[k]||'';
+     if(title==='合价小数位')return [];
      return [title&&/品牌|型号|材料|人工|单价|主材|辅材|产地|户数/.test(title)?title+' '+v:v]
     }).join('，');
     if(!n&&qty==null&&price==null&&amount==null){
@@ -193,6 +194,9 @@ window.QuoteImport=(()=>{
     const nonNums=['qty','price','amount'].map(k=>take(k)).filter(v=>v&&number(v)==null&&v!=='—'&&v!=='-');
     const note=[rest,...nonNums].filter(Boolean).join('，');
     parsed={name,unit,qty,price,amount,note};
+    // 仅在表中明确指定按角列示时采用一位小数。默认仍按分核对。
+    const dp=map.labels.indexOf('合价小数位');
+    if(dp>=0&&a[dp]==='1')parsed.amountDigits=1;
     if(opt.whitespace&&[qty,price,amount].filter(x=>x!=null).length<2&&a.length>1){
      const alt=fallback(a);if(alt&&alt.qty!=null&&alt.price!=null){parsed=alt;assumed++}
     }
@@ -561,6 +565,13 @@ window.QuoteImport=(()=>{
    throw Error('文件未能正常读取。请检查格式和密码，也可直接粘贴带表头的原始明细。')
   }
  }
- return Object.freeze({parse,text})
+ function lineProduct(r){
+  if(!Number.isFinite(r.qty)||!Number.isFinite(r.price))return null;
+  const x=r.qty*r.price;
+  if(r.amountDigits!==1)return Math.round(x*100)/100;
+  const v=Math.abs(x)*10;
+  return Math.sign(x)*Math.round(v+Number.EPSILON*Math.max(1,v)*2)/10
+ }
+ return Object.freeze({parse,text,lineProduct})
 })();
 

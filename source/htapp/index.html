@@ -21,7 +21,7 @@
 <div><button id="choose" class="primary">选择报价单</button><p>支持 Excel、PDF、CSV 和多张照片</p></div><input type="file" hidden id="quoteFile" multiple accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,.txt"></div>
 <div class="deskActions"><button class="link" id="pasteBtn">粘贴表格</button><span></span><button class="link" id="intent">设置预算和用料要求</button></div>
 <div class="deskNote"><label><input type="checkbox" id="remember" checked> 在此浏览器自动保存</label><button id="resumeLast" class="link" hidden>继续上次沟通</button></div>
-<div class="sampleLine"><button id="askWithoutFile" type="button">只有总价？先问明细 →</button><button id="try">试用一份 80 行的样单 →</button></div>
+<div class="sampleLine"><button id="realQuotes" type="button" aria-haspopup="dialog">试用公开报价 →</button><button id="try">视频模拟单 · 80 行</button><button id="askWithoutFile" type="button">只有总价？先问明细 →</button></div>
 </section>
 <article class="quoteProof">
 <div class="casePhoto"><img src="people.jpg" alt="师傅正在处理墙面"><span>上海住宅 · 模拟报价</span></div>
@@ -40,7 +40,7 @@
 <div class="resultHead row"><div><p class="eyebrow" id="fileLabel"></p><h1 id="rTitle">签约前，先核对这几笔</h1></div><div class="actions"><button id="editIntent" class="quiet">预算与要求</button><button class="quiet" id="review">核对原单</button><button class="link" id="saveState">本机保存</button><button class="primary" id="replace">换一份报价</button></div></div>
 <div class="row tabs"><div><button id="resultTab">报价明细</button><button id="dealTab">和施工方沟通</button><button id="revTab">改价复审</button><button id="signTab">签约前核对</button><button id="report">核价报告</button><button id="contract">补充协议</button></div><span id="orderStatus"></span></div>
 <div id="talk" hidden></div><div id="rev" hidden></div><div id="sign" hidden></div>
-<div id="summary"><div id="warning" hidden></div>
+<div id="summary"><div id="publicOrigin" hidden></div><div id="warning" hidden></div>
 <div class="metrics" id="metrics"></div><div id="areaPanel"></div><div id="extra"></div>
 <div id="payStrip" class="row"><div><strong id="htNext">和施工方沟通</strong><p>先看每类的第一项。展开下方明细，可复制要问的问题。</p></div><div class="actions"><button id="buy" class="link">查看签约服务</button><button class="primary" id="startDeal">起草询价消息 →</button></div></div></div>
 <div id="analysis"><div id="filters"></div><div class="split"><div class="sheet"><div class="row tableHd"><b>报价明细</b><small id="count"></small></div><div id="items"></div></div><div class="evidence" id="detail"></div></div></div>
@@ -70,5 +70,5 @@
  <div id="accountContent"></div>
  <p id="accountNotice" role="status" aria-live="polite"></p>
 </dialog>
-<script src="sample.js"></script><script src="audit.js"></script><script src="documents.js"></script><script src="compare.js"></script><script src="vendor/import-deps.js"></script><script src="import.js"></script><script src="intake.js"></script><script src="revision.js"></script><script src="exchange.js"></script><script src="assist.js"></script><script src="deal.js"></script><script src="main.js"></script><script src="guide.js"></script><script src="account.js"></script>
+<script src="sample.js"></script><script src="public-quotes.js"></script><script src="audit.js"></script><script src="documents.js"></script><script src="compare.js"></script><script src="vendor/import-deps.js"></script><script src="import.js"></script><script src="intake.js"></script><script src="revision.js"></script><script src="exchange.js"></script><script src="assist.js"></script><script src="deal.js"></script><script src="main.js"></script><script src="guide.js"></script><script src="account.js"></script>
 </body></html>

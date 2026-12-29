@@ -116,3 +116,20 @@ nav button{font-size:14px}
 .gapTools .gapBottom small{color:#586c64}
 .gapTools .gapBottom button{margin:0}
 @media(max-width:420px){.gapTools{gap:10px}.gapTools :is(input,select,textarea){font-size:16px}.gapTools label{font-size:14px}.gapTools .gapNotice{font-size:14px}}
+
+.deskStart .sampleLine{gap:8px 12px;justify-content:flex-start}
+.deskStart .sampleLine button{padding:6px 0;font-size:14px;line-height:1.5}
+.deskStart #realQuotes{color:#175343;font-weight:700}
+.deskStart #try{color:#526962}
+.publicList>p,.publicList section p{margin:5px 0 12px;color:#475d57;font-size:14px;line-height:1.65}
+.publicList section{border-top:1px solid #d8e2db;padding:15px 0}
+.publicList .pubTop,.pubAction{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
+.publicList .pubTop{justify-content:space-between}
+.publicList .pubTop h3{color:#173e34;font-size:17px;line-height:1.4;margin:0}
+.publicList strong{font-size:17px;color:#205344;font-variant-numeric:tabular-nums}
+.publicList small{display:block;font-size:13px;line-height:1.65;color:#5a6f67;margin:3px 0}
+.pubAction .primary{padding:8px 15px;font-size:14px}
+.pubAction .link{color:#225846;font-size:14px;padding:7px 0}
+.pubAction a,#publicOrigin a{color:#235f50;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#publicOrigin{color:#35584d;background:#eaf2ed;padding:11px 15px;font-size:14px;line-height:1.65;margin:10px 0;border-left:3px solid #427060}
+@media(max-width:520px){.pubAction a{flex-basis:100%}.deskStart .sampleLine{gap:2px 18px}.publicList .pubTop{gap:3px 9px}}

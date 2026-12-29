@@ -110,8 +110,9 @@ function inspect(rows,city){
   const n=norm(r.name),s=full[i],q=has(r.qty)?+r.qty:null,p=has(r.price)?+r.price:null,a=amountOf(r);
   if(a===null)stats.unknown++;else stats.total=cents(stats.total+a);
   if(!n)return;
-  const mismatch=q!=null&&p!=null&&a!=null&&Math.abs(cents(q*p)-a)>.02;
-  if(mismatch)add('算术',i,'数量与单价复算不符',q+' × '+p+' = '+money(cents(q*p))+'，原行合价为 '+money(a)+'。可能含折扣或其他费用。','请说明差异并写清优惠、税费及实际结算基数。');
+  const computed=r.amountDigits===1&&window.QuoteImport?.lineProduct?window.QuoteImport.lineProduct(r):cents(q*p);
+  const mismatch=q!=null&&p!=null&&a!=null&&computed!=null&&Math.abs(computed-a)>.02;
+  if(mismatch)add('算术',i,'数量与单价复算不符',q+' × '+p+' = '+money(computed)+'，原行合价为 '+money(a)+'，相差 '+money(cents(Math.abs(a-computed)))+'。请核实是否包含了其他费用或折扣。','请说明差异并写清优惠、税费及实际结算基数。');
   if(a==null&&!/含在|已含|已包含|不计费|赠送/.test(s))add('算术',i,'本行金额待补','数量、单价或合价缺失，暂无法计入明细总额。','请给出实际数量、单位、单价及本行总金额。');
   const limitNote=capWords.test(s)&&capScope(s);
   if(limitNote){
@@ -213,7 +214,7 @@ function inspect(rows,city){
  let used=new Set();for(const x of issues.filter(x=>x.hi>0).sort((a,b)=>b.hi-a.hi)){
   const ids=[x.i,...x.links];if(ids.some(k=>used.has(k))){x.lo=x.hi=0;x.calc='与已列差额存在重叠，不重复累计。'}else ids.forEach(k=>used.add(k))
  }
- issues.sort((a,b)=>Object.keys(labels).indexOf(a.cat)-Object.keys(labels).indexOf(b.cat)||(a.cat==='大额'?b.amount-a.amount:0)||a.i-b.i);
+ issues.sort((a,b)=>Object.keys(labels).indexOf(a.cat)-Object.keys(labels).indexOf(b.cat)||(a.cat==='大额'?b.amount-a.amount:a.cat==='算术'?Number(!!a.kind)-Number(!!b.kind):0)||a.i-b.i);
  const lo=cents(issues.reduce((n,x)=>n+x.lo,0)),hi=cents(issues.reduce((n,x)=>n+x.hi,0));
  const keyRows=[...new Set(issues.flatMap(x=>[x.i,...x.links]))].filter(i=>rows[i]).sort((a,b)=>a-b);
  const flaggedValue=cents(keyRows.reduce((sum,i)=>sum+Math.max(0,amountOf(rows[i])||0),0));

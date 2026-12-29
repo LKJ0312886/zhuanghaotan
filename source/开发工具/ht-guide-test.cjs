@@ -6,7 +6,7 @@ const root=path.basename(__dirname)==='开发工具'?path.dirname(__dirname):__d
 const source=path.join(root,'htapp/index.html');
 const standalone=path.join(root,'装好谈-装修报价与谈判助手.html');
 const file=f=>pathToFileURL(path.resolve(f)).href;
-const sample=n=>path.join(root,fs.existsSync(path.join(root,'示例报价'))?'示例报价':'',n);
+const sample=n=>path.join(root,fs.existsSync(path.join(root,'视频复现'))?'视频复现':'',n);
 (async()=>{
  if(!fs.existsSync(standalone))throw Error('请先用 ht-build.py 生成单文件版。');
  const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
@@ -36,12 +36,12 @@ const sample=n=>path.join(root,fs.existsSync(path.join(root,'示例报价'))?'�
    assert(await p.isHidden('#quickLesson'));assert(await p.isVisible('#choose'));
    await p.reload();assert(await p.isHidden('#quickLesson'));
    await reading(p,'#howTo',/第一份/);
-   assert.equal(await p.locator('#guideAnswers details').count(),11);
-   for(const [q,title] of [['比价',/比价/],['备份',/备份/],['照片',/照片/],['微信',/微信/],['房屋核查',/户型/]]){
+   assert.equal(await p.locator('#guideAnswers details').count(),12);
+   for(const [q,title] of [['公开报价',/公开报价/],['比价',/比价/],['备份',/备份/],['照片',/照片/],['微信',/微信/],['房屋核查',/户型/]]){
      await p.fill('#guideQuery',q);assert.match(await contextTitle(p),title);await checkSize(p);
    }
    await p.fill('#guideQuery','xxxxxxx');assert(await p.isVisible('#guideEmpty'));
-   await click('guideClear');assert.equal(await p.locator('#guideAnswers details:visible').count(),11);
+   await click('guideClear');assert.equal(await p.locator('#guideAnswers details:visible').count(),12);
    await click('replayLesson');await click('guideNext');await click('guideExit');
    assert(await p.isHidden('#handbook'));assert(await p.isVisible('#choose'));assert.deepEqual(await iso(p),{});
    console.log('PASS skip, reopen, help search, mid-exit',w);

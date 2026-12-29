@@ -46,7 +46,7 @@ window.Revision=(()=>{
     const rows=batch.rows,list=rows.map(priceOf);
     const total=round(list.reduce((acc,x)=>acc+(x??0),0));
     const missing=list.filter(n=>!known(n)).length;
-    const errors=rows.filter(r=>[r.price,r.qty,r.amount].every(known)&&Math.abs(round(r.qty*r.price)-r.amount)>.02);
+    const errors=rows.filter(r=>[r.price,r.qty,r.amount].every(known)&&Math.abs((r.amountDigits===1&&window.QuoteImport?.lineProduct?window.QuoteImport.lineProduct(r):round(r.qty*r.price))-r.amount)>.02);
     const independent=perPageOnly(batch)?null:batch.declaredTotal;
     const manual=!known(independent)&&known(confirmed)&&confirmed>=0;
     const declared=manual?confirmed:independent;

@@ -5,7 +5,7 @@ window.Intake=(()=>{
  const isPhoto=f=>/\.(?:jpg|jpeg|png|webp|bmp)$/i.test(f.name);
  const money=n=>Number.isFinite(n)?'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2}):'未读出';
  const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<.021;
- const product=r=>Number.isFinite(r.price)&&Number.isFinite(r.qty)?Math.round(r.price*r.qty*100)/100:null;
+ const product=r=>Number.isFinite(r.price)&&Number.isFinite(r.qty)?(window.QuoteImport?.lineProduct?.(r)??Math.round(r.price*r.qty*100)/100):null;
  const sum=rs=>Math.round(rs.reduce((s,r)=>s+(r.amount??product(r)??0),0)*100)/100;
  const fields={name:'项目名称',unit:'单位',qty:'数量',price:'单价',amount:'合价',note:'原单说明'};
  const stop=s=>{if(s?.aborted)throw new DOMException('已停止读取','AbortError')};
@@ -15,7 +15,7 @@ window.Intake=(()=>{
    const numeric=['qty','price','amount'],missing=['name','unit',...numeric].filter(k=>r[k]==null||r[k]==='');
    let why=[];
    if(missing.length)why.push('缺少'+missing.map(k=>fields[k]).join('、'));
-   if(product(r)!=null&&r.amount!=null&&!near(product(r),r.amount))why.push('按数量和单价复算为 '+money(product(r))+'，与合价不同');
+   if(product(r)!=null&&r.amount!=null&&!near(product(r),r.amount))why.push('按数量和单价复算为 '+money(product(r))+'，比原行合价'+(product(r)<r.amount?'少':'多')+money(Math.abs(r.amount-product(r)))+'。请先核对原件。');
    if(r.weak?.length&&!r.intakeChecked)why.push(r.weak.map(k=>fields[k]).join('、')+'识别不清');
    if(r.readAgain&&!r.intakeChecked)why.push('数字经过二次识别');
    if(r.unit&&/^(?:r|m[t7r]|由|叫|卅|只员|[?？*])$/i.test(r.unit))why.push('单位可能误读');
@@ -90,7 +90,7 @@ window.Intake=(()=>{
   if(n>1)warn('共选 '+n+' 张照片，已计入 '+ok.length+' 张。请核对纸质单页码是否齐全，重叠拍摄可能重复计费。');
   stop(signal);return d
  }
- function quick(data,{pop,full,run,city='未选'}){
+ function quick(data,{pop,full,run,context='',city='未选'}){
   if(!data?.rows?.length)return full(data,city);
   const refs=images.get(data)||[],isOther=!!city&&!['未选','上海'].includes(city);
   const diag=diagnose(data);
@@ -98,6 +98,7 @@ window.Intake=(()=>{
   const caution=partial?'有照片未计入，以下为已读部分':diag.flags.length?'有 '+diag.flags.length+' 行建议先确认':diag.diffs.length?'小计与明细不同':'未发现明显的数字冲突';
   pop('已读出 '+data.rows.length+' 行报价',`<div class="hIntake" id="iq">
    <div class="iqSum"><div><small>已读明细小计</small><strong id="iqTotal">${money(diag.total)}</strong></div><div><b class="${partial||!readOnly||diag.diffs.length?'iqRust':''}">${e(caution)}</b><small>${data.declaredTotal==null?'暂未确认整单总价':'原单合计 '+money(data.declaredTotal)}</small></div></div>
+   ${context?'<p class="iqTip">'+e(context)+'</p>':''}
    <div class="iqCity"><label>项目地区<select id="iqCity"><option value="未选">先查收费和漏项</option><option value="上海">上海</option><option value="其他">其他城市</option></select></label><input id="iqLocal" aria-label="城市名称" maxlength="18" placeholder="填写城市名" ${isOther?'':'hidden'}></div>
    <small id="iqPlace"></small>
    <div id="iqDiff" role="status"></div>
@@ -154,8 +155,9 @@ window.Intake=(()=>{
    $('iqEdits').innerHTML=diag.flags.slice(top,last).map(({i,why})=>{
     const r=data.rows[i],field=k=>'<label class="iqF-'+k+'">'+fields[k]+'<input data-id="'+i+'" data-key="'+k+'" value="'+e(r[k])+'" '+(['qty','price','amount'].includes(k)?'type="number" step="any" inputmode="decimal"':'type="text" maxlength="640"')+'></label>';
     return `<section class="iqEdit"><small>${e(r.ref)}</small><b>${e(r.name)}</b><p class="iqRust">${e(why.join('。'))}</p>${photoView(r.photo,r.ocrBand)}<details><summary>${r.photo?'对照识别文字':'查看原文'}</summary><p>${e(r.raw||r.name)}</p></details>
+      ${r.amountDigits===1?'<p class="iqTip">'+e(r.note)+'</p>':''}
       <div class="iqFields">${['qty','unit','price','amount'].map(field).join('')}</div><details><summary>修改名称或说明</summary><div class="iqText">${field('name')+field('note')}</div></details>
-      <div class="iqRowActions"><button data-calc="${i}" type="button">按数量 × 单价复算</button><button type="button" data-confirm="${i}">${r.intakeChecked?'已核对 ✓':'我已核对'}</button></div></section>`
+      <div class="iqRowActions"><button data-calc="${i}" type="button">用复算值替换合价</button><button type="button" data-confirm="${i}">${r.intakeChecked?'已核对 ✓':'我已核对'}</button></div></section>`
    }).join('');
    $('iqNav').innerHTML=diag.flags.length>take?'<button id="iqPrev" '+(page?'':'disabled')+'>上一组</button><small>第 '+(top+1)+' 至 '+last+' 行，共 '+diag.flags.length+' 行</small><button id="iqNext" '+(last===diag.flags.length?'disabled':'')+'>下一组</button>':'';
    for(const button of ['iqPrev','iqNext'])if($(button))$(button).onclick=()=>{page+=button==='iqPrev'?-1:1;edits();$('iqEdits').scrollIntoView({block:'start'})}

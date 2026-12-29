@@ -6,7 +6,7 @@ const root=path.basename(__dirname)==='开发工具'?path.dirname(__dirname):__d
 const source=path.join(root,'htapp/index.html');
 const standalone=path.join(root,'装好谈-装修报价与谈判助手.html');
 const file=f=>pathToFileURL(path.resolve(f)).href;
-const sample=n=>path.join(root,fs.existsSync(path.join(root,'示例报价'))?'示例报价':'',n);
+const sample=n=>path.join(root,fs.existsSync(path.join(root,'视频复现'))?'视频复现':'',n);
 (async()=>{
  if(!fs.existsSync(standalone))throw Error('请先用 ht-build.py 生成单文件版。');
  const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});

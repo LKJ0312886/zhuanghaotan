@@ -44,12 +44,19 @@ function view(tab='resultTab'){
  show('intro',false);show('results',true);put('mainNav','我的报价');
  put('fileLabel',(st.sample?'模拟报价　':'')+st.file+'　·　'+st.city+'　·　'+st.rows.length+' 行');
 
+ const original=publicList.find(v=>v.id===st.publicId);
+ show('publicOrigin',!!original);
+ html('publicOrigin',original?'<strong>'+e(original.tag)+'</strong>　'+(st.rows.some(r=>r.edited||r.skip)||st.rows.length!==original.n?'本单已编辑。原件说明　':'')+e(original.scope)+'　'+sourceLink(original):'');
  const dif=st.declaredTotal==null?0:Math.abs(st.declaredTotal-a.total);
  const w=[st.partial?'有页面没能读出，以下只统计已读部分。':'',dif>.02?'原单与明细相差 '+m(dif)+'，请核实税费、优惠或漏行。':'',a.unknown?'有 '+a.unknown+' 行金额缺失。':'',...st.warnings.filter(x=>/旧版问题|不一致|漏页|漏行|有差异|复核数字|未读到|漏读|失败/.test(x)).slice(0,2)].filter(Boolean);
+ if(original&&dif>.02&&!st.rows.some(r=>r.edited||r.skip)&&st.rows.length===original.n){
+  const v=w.findIndex(t=>t.startsWith('原单与明细相差'));
+  if(v>=0)w[v]='原表总额 '+m(st.declaredTotal)+'，逐行相加 '+m(a.total)+'，相差 '+m(dif)+'。可能与分项取整有关，请对照原件。'
+ }
  show('warning',!!w.length);put('warning',w.join('　'));
  const block=(t,v,b)=>'<div><span>'+t+'</span><b>'+v+'</b><small>'+b+'</small></div>';
  Assist.overview(st,pop,schedule);
- html('metrics',block(st.partial||a.unknown?'已读明细小计':'原报价合计',m(a.total),Deal.privateInfo(st))+block('单价差与疑似重复费',a.hi?m(a.lo)+(a.hi!==a.lo?' – '+m(a.hi):''):'未算出差额',a.hi?'实际少付多少，等新版再算':'仍可核对施工范围和上限')+block('需核对的项目合计',m(a.flaggedValue),a.issues.length+' 处提醒涉及 '+a.flagged.length+' 行')+block('其中，大额项目',m(a.largeValue),a.issues.filter(x=>x.cat==='大额').length+' 组，已计入待核项目'));
+ html('metrics',block(st.partial||a.unknown||dif>.02?'已读明细小计':'原报价合计',m(a.total),Deal.privateInfo(st))+block('单价差与疑似重复费',a.hi?m(a.lo)+(a.hi!==a.lo?' – '+m(a.hi):''):'未算出差额',a.hi?'实际少付多少，等新版再算':'仍可核对施工范围和上限')+block('需核对的项目合计',m(a.flaggedValue),a.issues.length+' 处提醒涉及 '+a.flagged.length+' 行')+block('其中，大额项目',m(a.largeValue),a.issues.filter(x=>x.cat==='大额').length+' 组，已计入待核项目'));
  budgetSummary();put('orderStatus',st.paid?'已解锁 · 模拟订单':st.sample?'模拟报价':'仅在本机读取');
  show('buy',!st.paid);put('htNext',st.paid?'全部明细已展开':'哪些钱可能还得另付？');$('htNext').nextElementSibling.textContent=st.paid?'点击下方项目查看原文和询价建议。':'每类可先看一项。想继续谈，可以把问题复制给施工方。';
  cat='全部';idx=0;openTab(tab);window.scrollTo(0,0)
@@ -60,6 +67,23 @@ function sample(p,fast=false){
  view(fast?'revTab':'resultTab')
 }
 action('try',()=>Deal.setup(pop,pref||Deal.defaults(true),p=>{close();sample(p)},'查看 80 行模拟报价'));
+// 真实表按普通文件导入，模拟对话仅在原有视频练习中提供。
+const publicList=window.PUBLIC_QUOTES||[];
+const sourceLink=it=>'<a href="'+e(it.url)+'" rel="noopener noreferrer" target="_blank">'+e(it.source)+' ↗</a>';
+const asFile=it=>new File(['\uFEFF',it.csv],it.file,{type:'text/csv;charset=utf-8'});
+action('realQuotes',()=>{
+ pop('试用公开报价',`<div class="publicList">
+ <p>点来源查看原件，或下载整理后的明细核对。</p>
+ ${publicList.map(it=>`<section><div class="pubTop"><h3>${e(it.title)}</h3><strong>¥${e(it.amount)}</strong></div>
+ <small>${e(it.tag)}　·　${it.n} 行</small><p>${e(it.scope)}</p>
+ <div class="pubAction"><button type="button" class="primary" id="open-${it.id}">读入报价</button>
+ <button type="button" class="link" id="csv-${it.id}">下载 CSV</button>${sourceLink(it)}</div></section>`).join('')}
+ <small>想练习议价和复审？请回首页选择“视频模拟单”。</small></div>`);
+ for(const it of publicList){
+  action('open-'+it.id,()=>load([asFile(it)]));
+  action('csv-'+it.id,()=>saveFile('\uFEFF'+it.csv,it.file,'text/csv;charset=utf-8'))
+ }
+});
 action('jumpRev',()=>sample(pref||Deal.defaults(true),true));
 const tabs=['resultTab','dealTab','revTab','signTab','report','contract'];
 function openTab(k){
@@ -269,7 +293,20 @@ async function load(files){
   const data=await Intake.read(files,{progress:t=>{if(ticket===readNo&&$('loading'))put('loading',t)},signal:aborter.signal});
   if(ticket!==readNo)return;
   const file=files.length===1?files[0].name:files.length+' 张纸质报价照片';
-  Intake.quick(data,{pop,city:'未选',full:(d,c)=>review(state(d,file,c)),run:(d,c)=>{st=state(d,file,c);close();view()}})
+  const entry=publicList.find(it=>it.file===file);
+  const it=entry&&files[0].size===asFile(entry).size&&(await files[0].text())===entry.csv?entry:null;
+  if(ticket!==readNo||stopped)return;
+  const fromImport=(d,c)=>{
+   const s=state(d,file,c);
+   if(it){
+    s.publicId=it.id;
+    if(it.id==='sh')s.unitInfo={area:'72',pack:'半包',city:'',base:c}
+   }
+   return s
+  };
+  const pricing=it?.id==='sh'?' 原表合价保留到角，汇总可能有舍入差异。折算单价＝（主材＋辅材）×（1＋损耗率）＋人工。':'';
+  Intake.quick(data,{pop,city:it?.city||'未选',context:it?it.scope+pricing:'',
+   full:(d,c)=>review(fromImport(d,c)),run:(d,c)=>{st=fromImport(d,c);close();view()}})
  }catch(ex){if(ticket===readNo)pop('未能读取文件','<p>'+e(ex.message)+'</p><button id="retry" class="primary">粘贴明细</button>');if($('retry'))action('retry',paste)}
 }
 function paste(){
@@ -294,14 +331,14 @@ function review(s){
  function rows(){
  const key=$('filterRow').value.trim();html('editRows',s.rows.map((r,i)=>{
  if(key&&!String(r.name+r.ref+r.note).includes(key))return '';
- return `<tr data-i="${i}" class="${r.qty==null||r.price==null||r.amount==null||Math.abs(r.qty*r.price-r.amount)>.02?'flag':''}"><td><button data-action="raw">${e(r.ref)}</button></td>${fields.map((k,j)=>'<td><input aria-label="'+e(r.ref+' '+k)+'" data-k="'+k+'" '+(j>=2&&j<=4?'type="number" step="any"':'maxlength="500"')+' value="'+e(r[k])+'"></td>').join('')}<td><button data-action="calc">复算</button>　<button data-action="ref">${r.low?'已参照':'参照'}</button>　<button data-action="skip">${r.skip?'恢复':'忽略'}</button></td></tr>`
+ return `<tr data-i="${i}" class="${r.qty==null||r.price==null||r.amount==null||Math.abs(QuoteImport.lineProduct(r)-r.amount)>.02?'flag':''}"><td><button data-action="raw">${e(r.ref)}</button></td>${fields.map((k,j)=>'<td><input aria-label="'+e(r.ref+' '+k)+'" data-k="'+k+'" '+(j>=2&&j<=4?'type="number" step="any"':'maxlength="500"')+' value="'+e(r[k])+'"></td>').join('')}<td><button data-action="calc">复算</button>　<button data-action="ref">${r.low?'已参照':'参照'}</button>　<button data-action="skip">${r.skip?'恢复':'忽略'}</button></td></tr>`
  }).join(''));sum()
  }
  rows();$('filterRow').oninput=rows;
  $('editRows').oninput=ev=>{const k=ev.target.dataset.k,i=+ev.target.closest('tr').dataset.i;if(!k)return;const r=s.rows[i];r[k]=ev.target.type==='number'?(ev.target.value===''?null:ev.target.valueAsNumber):ev.target.value;r.edited=true;if(['name','unit','note'].includes(k))r.low=null;sum()};
  $('editRows').onclick=ev=>{
  const act=ev.target.dataset.action;if(!act)return;const i=+ev.target.closest('tr').dataset.i,r=s.rows[i];
- if(act==='calc'){if(r.price==null||r.qty==null){put('feedback','这行还缺数量或单价。');return}r.amount=Math.round(r.price*r.qty*100)/100;r.edited=true;rows()}
+ if(act==='calc'){if(r.price==null||r.qty==null){put('feedback','这行还缺数量或单价。');return}r.amount=QuoteImport.lineProduct(r);r.edited=true;rows()}
  if(act==='skip'){r.skip=!r.skip;rows();put('feedback',r.skip?'该行不计入本次审计和明细合计。':'已恢复该行。')}
  if(act==='raw')put('feedback',r.ref+'　'+(r.raw||'手动补录'));
  if(act==='ref'){

@@ -7,7 +7,7 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 (async()=>{
  load(fs.existsSync(path.join(__dirname,'../htapp/vendor/import-deps.js'))?'vendor/import-deps.js':'vendor/import-deps.js');
  load('import.js');load('intake.js');const {read,diagnose,quick}=c.Intake;
- const source=new File([fs.readFileSync(path.join(__dirname,'../示例报价/装好谈-80行模拟报价.xlsx'))],'报价.xlsx');
+ const source=new File([fs.readFileSync(path.join(__dirname,'../视频复现/装好谈-80行模拟报价.xlsx'))],'报价.xlsx');
  const excel=await read([source]);assert.equal(excel.rows.length,80);assert.equal(diagnose(excel).total,210218);assert.equal(diagnose(excel).flags.length,0);assert.equal(diagnose(excel).diffs.length,0);
  console.log('PASS 80-row Excel / ¥210,218, no mismatches');
  const csv='项目名称,单位,数量,单价,合价,备注\n厨房\n吊柜,米,3,850,2550,多层板\n地柜,米,5,1250,6250,含铰链\n厨房小计,,,,9800,\n主卧\n地板,㎡,36,255,9180,含防潮垫\n主卧小计,,,,9180,\n总计,,,,17980,';

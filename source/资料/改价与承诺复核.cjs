@@ -25,7 +25,7 @@ assert.equal(reply.promises.length,0);
 assert.equal(reply.pending.length,4);
 // 模拟业主逐条勾选，停用内置承诺回填。
 const deal={...reply,promises:[...reply.pending],pending:[],reviewChosen:true};
-const base=I.text(fs.readFileSync(path.join(root,fs.existsSync(path.join(root,'示例报价'))?'示例报价':'','装好谈-模拟改价单.csv'),'utf8'));
+const base=I.text(fs.readFileSync(path.join(root,fs.existsSync(path.join(root,'视频复现'))?'视频复现':'','装好谈-模拟改价单.csv'),'utf8'));
 const run=revision=>R.analyze({...S,deal,revision});
 const parsed=run(base);
 assert.equal(parsed.valid,true);
