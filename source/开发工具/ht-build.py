@@ -10,6 +10,7 @@ def script(m):
  assert '</script' not in code.lower(),m[1]
  return '<script>\n'+code+'\n</script>'
 s=txt('index.html').replace('src="people.jpg"','src="data:image/jpeg;base64,'+embedded('people.jpg')+'"')
+s=s.replace('"icon.svg"','"data:image/svg+xml;base64,'+embedded('icon.svg')+'"')
 s=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>'+txt(m[1])+'</style>',s)
 s=re.sub(r'<script src="([^"]+)"></script>',script,s)
 prefix,sep,post=s.rpartition('</body>')

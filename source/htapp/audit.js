@@ -69,7 +69,7 @@ const bigKinds=[
  {kind:'kitchen',name:'橱柜和台面',re:/橱柜|厨柜|厨房.*(?:地柜|吊柜|台面)|(?:厨房|橱柜)?地柜|石英石台面/,
   fields:n=>/台面/.test(n)&&!/橱柜|厨柜/.test(n)?
    [['台面材质',/石英石|大理石|岩板|不锈钢|人造石|实木/],['台面厚度',/\d+(?:\.\d+)?(?:mm|毫米|厘米|cm)/i],['切孔和挡水条费用',/开孔|切孔|挡水/]]:
-   [['柜体板材',/颗粒板|多层板|实木|密度板|不锈钢|生态板|刨花板/],['门板材料',/门板.{0,6}(?:板|材|实木|烤漆)|(?:实木|烤漆|板)门板/],['抽屉和拉篮费用',/抽屉|拉篮/],['五金清单',/(五金|铰链|合页)(?:型号|清单|品牌|详见|见附件)|(?:百隆|海蒂诗|东泰)/]],
+   [['柜体板材',/颗粒板|多层板|实木|密度板|不锈钢|生态板|刨花板|瓷砖柜体|砖砌柜/],['门板材料',/门板.{0,6}(?:板|材|实木|烤漆)|(?:实木|烤漆|板)门板?|水晶板(?:柜)?门/],['抽屉和拉篮费用',/抽屉|拉篮/],['五金清单',/(五金|铰链|合页)(?:型号|清单|品牌|详见|见附件)|(?:百隆|海蒂诗|东泰)/]],
   title:'台面切孔、抽屉和拉篮怎么算？',plain:'地柜在台面下面，吊柜在墙上。报价按长度算时，做满同样的长度，抽屉数量和加装配件的价格也可能不同。',
   ask:'请在橱柜图上标出每段长度。按图做完，哪些配件或安装步骤还要加钱？请把数量、单价和总价写在旁边。',
   reply:'按标准配置包好，特殊配件再说。',follow:'能把标准配置清单发来吗？请在图上圈出我这套需要另买的配件，没选购的先不加。'},
@@ -96,13 +96,40 @@ const bigKinds=[
   ask:'能把这笔服务费对应的成果、到场安排和收费方式列清吗？如果方案或工程量改变，哪些钱会跟着变？',
   reply:'集团统一收费，所有客户都一样。',follow:'可以按统一标准核对。麻烦发我适用的收费表，写明包含哪些服务，以及变更时价款怎么算。'}
 ];
+// 拆旧、基层处理和包管都是工序，不能只按名称里的主材归类。
+const removal=/拆除|拆卸|拆旧|铲除|拆(?:原有|原|旧)?(?:实木|复合|强化|木|竹)?地板|地板拆/;
+const pipeWrap=/包立管|立管包覆|包管|(?:落水管|下水管|排水管|立管|竖管)(?:砖砌|包砌|砌包|包覆|包封)|(?:包砌|包封|砖包)(?:落水管|下水管|排水管|立管|竖管)/;
+const conduit=/电线(?:保护|穿线|护套|套)?管|电工(?:套)?管|穿线管|线管|线槽/;
+const taxLine=/(?:^|[·:：、])(?:应计|应缴|工程|项目|开票|建筑安装工程)?(?:增值税(?:金|额)?|税金|税额|税费|规费)(?:$|[（(：:%％\d])/;
+function checkMaterials(n,s){
+ if(/纯人工|甲供|业主自购|不含材料|仅人工/.test(s)||removal.test(n)||pipeWrap.test(n)||/管(?:道)?(?:保温|开槽|打孔|包扎|隔音)/.test(n))return [];
+ const sleeve=conduit.test(n);
+ const wire=!sleeve&&/电线(?!保护管|套管|管|槽)|国标线|入户线|插座线路|照明线路|设备线路/.test(s);
+ const pipe=sleeve||/水管|管材/.test(n);
+ if(!wire&&!pipe&&!/乳胶漆|防水涂料|防水材料|瓷砖胶|腻子粉|开关插座|知名品牌/.test(s))return [];
+ const gaps=[];
+ const brand=/(?:品牌|厂家)[：:]?(?!待定|未定|不详|未知|另选|待选|未选|不限|不明|未注明)[\u4e00-\u9fa5a-zA-Z]{2,}|立邦|多乐士|(?:东方)?雨虹|伟星|公牛|德高|熊猫|起帆|中财|潜水艇|日丰|万华/.test(s);
+ if(!brand||/知名品牌|一线品牌|同等档次|待选/.test(s))gaps.push('品牌');
+ // 去掉“PDF 第20页”一类定位标记，避免把页码误认作型号。
+ const code=s.replace(/PDF第?\d+页/gi,'').replace(/(?:型号|系列)(?:待定|未定|不详|未注明)/g,'');
+ const model=/(?:型号|系列)[：:]?[\w\u4e00-\u9fa5-]{2,}|[A-Za-z]{1,8}[- ]?\d{2,}/.test(code);
+ if(pipe){
+  if(!/(?:[φΦØ∅]|口径|管径|直径|DN|DE|外径)[:：]?\d+|\d+(?:mm|毫米|分管|寸管)/i.test(s)&&!model)gaps.push('管径或规格');
+ }else if(wire){
+  if(!model&&!/(?:BV[R]?|RV[V]?|YJV)[-×*]?\d/i.test(code))gaps.push('系列或型号');
+  if(!/\d+(?:\.\d+)?(?:平方|mm²|mm2|㎜²|平方毫米)/i.test(s))gaps.push('线芯截面及单位');
+ }else if(!model)gaps.push('系列或型号');
+ if(/乳胶漆|防水涂料/.test(s)&&!/[一二三四两1234](遍|道|底|面)|(?:底涂|面涂|涂刷)[一二三四两1234]次|厚度|mm|毫米/i.test(s))gaps.push(/乳胶漆/.test(s)?'底漆面漆遍数':'涂刷遍数或成膜厚度');
+ return gaps;
+}
 function inspect(rows,city){
  let issues=[],stats={total:0,unknown:0,match:0,matchedValue:0,largeValue:0,unpriced:0},full=rows.map(r=>norm(r.name+' '+(r.note||''))),all=full.join('；');
  const comparableRows=new Set();
  const add=(cat,i,title,why,ask,ext={})=>issues.push({cat,i,title,why,ask,lo:0,hi:0,links:[],...ext});
  const included=(re,s)=>re.test(s.replace(/(?:瓷砖胶|背胶|垃圾清运|清运|门槛石|过门石|包立管)(?:不含|另计|另算|自理)/g,'').replace(/(?:不含|未含|未计|不包括|另计|不包)[^，。；]{0,42}/g,''));
  const missing=new Set(),groups=new Map();
- function gap(i,title,why,ask){if(!missing.has(title)){add('漏项',i,title,why,ask);missing.add(title)}}
+ const pipeRows=rows.map((r,i)=>i).filter(i=>pipeWrap.test(norm(rows[i].name))&&!/不含|未含|另计|未计|不包/.test(norm(rows[i].name)));
+ function gap(i,title,why,ask,extra){if(!missing.has(title)){add('漏项',i,title,why,ask,extra);missing.add(title)}}
  const area=s=>norm(s).match(/主卧|次卧|客餐厅|客厅|餐厅|阳台|厨房|玄关|书房|卧室|卫生间|主卫|次卫|全屋/)?.[0]||'';
  const groupsOps=[['批腻子',/批.*腻子|腻子批|刮.*腻子|腻子找平/],['挂网',/挂网|网格布/],['墙固',/墙固|界面剂/],['乳胶漆',/刷.*漆|乳胶漆/],['垃圾清运',/垃圾清运|建筑垃圾外运/],['瓷砖胶',/瓷砖胶/],['成品保护',/成品保护/]];
  const opPacks=groupsOps.map(([label,re])=>rows.map((r,i)=>i).filter(i=>/(套餐|全包|包干|综合|工程|一体|处理)/.test(rows[i].name)&&/(?:含|包含|包括|已计|包)[^。；]{0,60}/.test(full[i])&&included(re,full[i].split(/含|包括|已计/).slice(1).join(''))&&!/不含|未含|不包括|另计/.test(full[i])));
@@ -114,12 +141,31 @@ function inspect(rows,city){
   const mismatch=q!=null&&p!=null&&a!=null&&computed!=null&&Math.abs(computed-a)>.02;
   if(mismatch)add('算术',i,'数量与单价复算不符',q+' × '+p+' = '+money(computed)+'，原行合价为 '+money(a)+'，相差 '+money(cents(Math.abs(a-computed)))+'。请核实是否包含了其他费用或折扣。','请说明差异并写清优惠、税费及实际结算基数。');
   if(a==null&&!/含在|已含|已包含|不计费|赠送/.test(s))add('算术',i,'本行金额待补','数量、单价或合价缺失，暂无法计入明细总额。','请给出实际数量、单位、单价及本行总金额。');
+  const ownerSupply=/(?:主材(?:由)?(?:甲供|业主自购|甲方提供)|甲供主材)/.test(s)&&!/(?:非|不含|取消|不按|改为乙供|部分)(?:主材甲供|甲供主材)/.test(s);
+  const materialCost=s.match(/(?:^|[^辅])主材单价[：:¥￥]?(\d+(?:\.\d+)?)/)?.[1];
+  if(ownerSupply&&materialCost>0&&q>0&&a>0&&!/已扣除|未计入|不计入|仅供参考|仅作参考/.test(s)){
+   add('规格',i,'主材由谁购买？','这行写了主材由业主提供，同时列了主材单价 '+money(materialCost)+(r.unit?'/'+r.unit:'')+'。请核对是否计入本行合价。','如果主材由我购买，麻烦说明为什么列了这笔主材费，并按实际供货方重列单价和合价。',{
+    plain:'甲供指业主提供材料。单价栏也可能只是列出参考价，要先对照施工方实际收取的费用。',reply:'这个只是预算里列一下。',follow:'能在明细里写清哪一笔由我自购，并把实际应付金额列在旁边吗？'
+   });
+  }
   const limitNote=capWords.test(s)&&capScope(s);
   if(limitNote){
    add('漏项',i,'封顶范围待确认','报价还写着“'+limitNote+'”。这部分可能还要另付。','请列出封顶价外的费用、计费方式和金额，写清全部算上后含税最多收多少。')
   }
-  if(/按实|据实|实做实算|多退少补|按实际|另计|另算|暂估|预收|暂定|以现场|待定|按量结算|按发生|不封顶|无上限/.test(s)&&!/(?:封顶|最多|限额|上限|不超(?:过)?|最高)[约为是不超人民币总价金额¥￥元：:≤]*\d+(?:\.\d+)?(?:%|％|元|万)?|\d+元(?:封顶|为上限)/.test(s.replace(/不封顶|无上限/g,''))){
-   add('开口',i,'按实结算缺少明确上限',(a!=null?'当前列入 '+money(a)+'。':'本项尚无明确金额。')+'单据中未识别到本项的数字上限，最终工程量和超量审批需要书面约定。','请列出计量规则、预算量、固定单价及含税总上限。超限前由双方签署变更单。',{base:a>0?a:null});
+  const settlement=s.replace(/(?:不|无需|不用|不再|不需|无需再)另(?:计|算)/g,'');
+  const conditional=/另计|另算/.test(settlement)&&!/按实|暂估|预收|待定|据实/.test(settlement);
+  // 尺寸和长度限制不能代替结算金额上限。
+  const ownerArranged=q===0&&a===0&&/业主(?:自行)?(?:联系|向)|业主自理|甲方自行/.test(s);
+  if(!ownerArranged&&/按实|据实|实做实算|多退少补|另计|另算|暂估|预收|暂定|以现场|待定|按量结算|按发生|不封顶|无上限/.test(settlement)&&!/(?:封顶|最多|限额|上限|不超(?:过)?|最高)[约为是不超人民币总价金额¥￥元：:≤]*\d+(?:\.\d+)?(?:%|％|元|万)?|\d+元(?:封顶|为上限)/.test(settlement.replace(/不封顶|无上限/g,'').replace(/\d+(?:\.\d+)?(?:mm|cm|毫米|厘米|米|㎡|m²|m2)/gi,''))){
+   if(taxLine.test(n))add('开口',i,'含税总价待确认','报价没有写清最终含税应付金额。','请列出计税基数、税率、税额和含税总价，注明是否还有其他收费。',{
+    plain:'先把含税应付款和报价合计放在一起看，避免重复相加。',reply:'开票时再算。',follow:'签字前能否把计算过程和含税总价写进报价？'
+   });
+   else if(conditional){
+    const clause=settlement.split(/[，。；]/).find(t=>/另计|另算/.test(t));
+    add('开口',i,'哪些做法要另收费？','备注写着“'+clause+'”。请确认本次是否选用，选用后怎么收费。','请在报价中说明“'+clause+'”的适用条件和单价，未经确认不增加费用。',{
+     plain:'另计的做法可能不在本次施工范围内，先确认是否选用。',reply:'只有选这种做法才加钱。',follow:'麻烦写清目前选定的做法和总价，后续如要改变再单独确认。'
+    });
+   }else add('开口',i,'按实结算缺少明确上限',(a!=null?'当前列入 '+money(a)+'。':'本项尚无明确金额。')+'单据中未识别到本项的数字上限，最终工程量和超量审批需要书面约定。','请列出计量规则、预算量、固定单价及含税总上限。超限前由双方签署变更单。',{base:a>0?a:null});
   }
   const id=n+'|'+U(r.unit)+'|'+q+'|'+p+'|'+norm(r.note);
   let dup=false;
@@ -145,27 +191,35 @@ function inspect(rows,city){
    }
   }else if(/铲墙皮|铲除墙皮/.test(n))add('单价',i,'铲到哪一层，单价不同','“铲墙皮”未指明铲腻子还是抹灰层。'+(city==='上海'?'上海 2025 版第 6、7 项的纯人工参考价分别为 12、18 元/㎡。':''),'请标明铲除层次、是否含清运和基层修复，再同口径比价。');
   if(/(?:地砖|墙砖|瓷砖|大砖|大板).*(铺|贴)|(?:铺|贴).*(地砖|墙砖|瓷砖|大砖|大板)/.test(n)){
-   const major=/大砖|大板|大地砖|大规格|[89]00[×xX*]|1[02]00/.test(s);
-   if(major){
-    const m=[['瓷砖胶',/瓷砖胶|粘结剂|粘接剂/],['背胶',/背胶/]].filter(([name,re])=>!included(re,all)).map(x=>x[0]);
+   const dims=s.match(/(\d{3,4})[×xX*](\d{3,4})(?:mm|毫米)/i);
+   const maxPerimeter=s.match(/周长[^，。；]{0,20}?(?:不超过|至多|≤)(\d{3,5})(?:mm|毫米)/i);
+   if(dims&&maxPerimeter){
+    const length=(+dims[1]+ +dims[2])*2;
+    if(length>+maxPerimeter[1])add('规格',i,'砖的尺寸与计价档位不符','按 '+dims[1]+' × '+dims[2]+' 毫米复算，周长为 '+length+' 毫米，超过本行所列的 '+maxPerimeter[1]+' 毫米上限。','请按最终选用的砖核实尺寸、适用的铺贴单价和总金额。',{
+     plain:'施工方可能按瓷砖周长分档报价。周长为长与宽相加，再乘以二。',reply:'先按标准规格算。',follow:'请把实际选砖尺寸和对应的单价写进同一行，避免铺贴时再调价。'
+    });
+   }
+   const major=/大砖|大板|大地砖|大规格|[89]00[×xX*]|1[02]00[×xX*]|[×xX*]1[02]00(?!\d)/i.test(s);
+   if(major&&!included(/水泥砂浆.{0,12}(?:湿贴|干铺|粘结层)|瓷砖粘合剂|瓷砖黏合剂/,s)){
+    const m=[['瓷砖胶',/瓷砖胶|粘结剂|粘接剂|瓷砖粘合剂|瓷砖黏合剂/],['背胶',/背胶/]].filter(([name,re])=>!included(re,all)).map(x=>x[0]);
     if(m.length)gap(i,'大砖铺贴的辅材边界',m.join('、')+'未找到明确计价或包含说明。是否需要取决于基面、砖材和施工方案。','请确认粘结方案。列清'+m.join('、')+'哪些需要、谁采购、是否含在铺贴价内。无需采用的也请写明。');
    }
    if(!included(/门槛石|过门石|通铺无门槛|无门槛|通铺无需/,all))gap(i,'门口收边做法未列','未找到过门石、门槛石或无门槛通铺说明。','请在图纸上标出各门洞的收口做法、数量、材料和费用归属。');
   }
-  if(/卫浴|卫生间|主卫|次卫/.test(n)&&/墙砖|铺砖|贴砖|防水/.test(s)){
-   if(!included(/包立管|包管|立管包覆|无立管/,all))gap(i,'包立管范围待核','卫生间有施工记录，未见包立管或无需包管的说明。','现场是否有外露立管？如有，请列包管、检修口与饰面恢复的费用。');
+  if(/卫浴|卫生间|主卫|次卫/.test(n)&&!removal.test(n)&&/墙砖|铺砖|贴砖|防水/.test(s)){
+   const located=pipeRows.some(j=>area(n)&&[area(n),'全屋'].includes(area(full[j])));
+   if(pipeRows.length&&!located&&!/无需包管|无立管/.test(s)){
+    const j=pipeRows[0],line=rows[j];
+    gap(j,'包立管覆盖哪些位置？','报价已列“'+line.name+'”'+(has(line.qty)?' '+line.qty+(line.unit||''):'')+'，还需核对是否覆盖“'+(area(n)||'卫生间')+'”。','请标出“'+line.name+'”对应的位置和根数，是否包含'+(area(n)||'卫生间')+'？检修口和饰面恢复如需另付，请单独列明。',{links:[i,...pipeRows.slice(1)]});
+   }else if(!located&&!included(pipeWrap,all)&&!included(/无立管|无需包管/,all))gap(i,'包立管范围待核','卫生间有施工记录，未见包立管或无需包管的说明。','现场是否有外露立管？如有，请列包管、检修口与饰面恢复的费用。');
    if(!included(/门槛[^；]{0,8}防水|防水[^；]{0,8}门槛|门口防水|止水坎|门口止水/,all))gap(i,'门口防水收口待核','未在报价内定位到门槛石防水或门口止水节点的说明。','请明确门口防水收口做法、范围及复验是否已经计价。');
   }
-  if(/铲除|拆除|拆旧|敲墙|拆墙|拆卸|铲墙/.test(n)&&!included(/垃圾清运|建筑垃圾|垃圾外运|渣土清运|垃圾运输|清运费|拆除含清运/,all))gap(i,'垃圾外运责任待核','有拆除工程，未定位到明确的垃圾清运费用。装袋、楼内搬运与外运可能分别计费。','请写清装袋、下楼、运出小区和处置费各由谁承担，是否包含物业收费。');
-  const mat=/电线|国标线|乳胶漆|防水涂料|防水材料|水管|管材|瓷砖胶|腻子粉|开关插座|知名品牌/.test(s);
-  if(mat&&!/纯人工|甲供|业主自购|不含材料|铲除|拆除|仅人工/.test(s)){
-   const gaps=[];
-   if(/知名|优质|一线品牌|同等档次|国标电线|环保乳胶漆|待选/.test(s)||!/(?:品牌|厂家)[：:]?[\u4e00-\u9fa5a-zA-Z]{2,}|立邦|多乐士|东方雨虹|伟星|公牛|德高|熊猫牌/.test(s))gaps.push('品牌');
-   if(!/(型号|系列)[：:]?[\w\u4e00-\u9fa5-]{2,}|[A-Za-z]{1,8}[- ]?\d{2,}/.test(s))gaps.push('系列或型号');
-   if(/乳胶漆|防水涂料/.test(s)&&!/[一二三四两1234](遍|道|底|面)|厚度|mm|毫米/.test(s))gaps.push(/乳胶漆/.test(s)?'底漆面漆遍数':'涂刷遍数或成膜厚度');
-   if(/电线/.test(s)&&!/\d+(?:\.\d+)?(平方|mm²|mm2|平方毫米)/.test(s))gaps.push('线芯截面');
-   if(gaps.length)add('规格',i,r.name+'没写清'+gaps.slice(0,2).join('、'),'报价中还需确认'+gaps.join('、')+'。','麻烦把'+r.name+'的'+gaps.join('、')+'写在这行备注里，进场时我想按单子核对。');
-  }
+  if((removal.test(n)||/敲墙|拆墙|铲墙/.test(n))&&!included(/垃圾清运|建筑垃圾|垃圾外运|渣土清运|垃圾运输|清运费|拆除含清运/,all))gap(i,'垃圾外运责任待核','有拆除工程，未定位到明确的垃圾清运费用。装袋、楼内搬运与外运可能分别计费。','请写清装袋、下楼、运出小区和处置费各由谁承担，是否包含物业收费。');
+  const gaps=checkMaterials(n,s);
+  const material=/防水涂料/.test(s)&&!/防水涂料/.test(n)?r.name+'所含防水涂料':r.name;
+  if(gaps.includes('线芯截面及单位')&&/(?:截面|单位|线径|[0-9])[^，。；]{0,7}㎡/.test(s)){
+   add('规格',i,'请核对线芯截面的单位','此行标注的截面单位为“㎡”。请对照原件和产品标识核实实际单位。','请把“'+r.name+'”的型号、线芯截面和单位写在同一行，并对照产品标识确认。');
+  }else if(gaps.length)add('规格',i,material+'没写清'+gaps.slice(0,2).join('、'),'报价中还需确认'+gaps.join('、')+'。','麻烦把'+material+'的'+gaps.join('、')+'写在这行备注里，进场时我想按单子核对。');
  });
  stats.unpriced=rows.length-stats.match;
  const flagged=new Set(issues.flatMap(x=>[x.i,...x.links]));
@@ -173,10 +227,11 @@ function inspect(rows,city){
  const largeThreshold=Math.max(5000,Math.min(10000,stats.total*0.04));
  rows.forEach((r,i)=>{
   const n=norm(r.name),a=amountOf(r);
-  if(!n||/拆除|拆卸|拆旧|铲除|退款|折扣|优惠/.test(n))return;
+  if(!n||removal.test(n)||/退款|折扣|优惠/.test(n)||taxLine.test(n))return;
   if(/防水/.test(n)&&!/(?:铲|拆|胶带|插座|涂料桶|防水板|灯具|灯带|开关)/.test(n)&&U(r.unit)==='㎡'&&r.qty>0)areas.push(i);
   if(!(a>0))return;
-  const spec=bigKinds.find(k=>k.re.test(n));
+  const floorPrep=/找平|基层处理|砂浆垫层|地板保护|地板翻新|地板打磨|地板维修/.test(n)&&!/含(?:新)?地板|含铺装|包铺装|地板供货|地板采购/.test(n);
+  const spec=bigKinds.find(k=>k.re.test(n)&&!(k.kind==='floor'&&floorPrep));
   if(spec){
    if(!byKind.has(spec))byKind.set(spec,[]);
    byKind.get(spec).push(i);return;
@@ -184,6 +239,13 @@ function inspect(rows,city){
   // 自定义业务之外的单笔大额优先复核。已有专项提示或已完成核价时不重复增加。
   if(a<largeThreshold||flagged.has(i)||comparableRows.has(i)||areas.at(-1)===i)return;
   stats.largeValue=cents(stats.largeValue+a);
+  const outside=/外墙|脚手架|屋顶|屋面|外立面/.test(n);
+  if(outside){
+   add('大额',i,'这笔费用按哪些位置和工程量计算？','单行列了 '+money(a)+'，请按部位核对工程量和计费范围。','关于“'+r.name+'”，请列出施工部位、计量方法、单价和另收费项目。',{
+    amount:a,kind:'large',plain:'室外项目可按施工部位和用量核对。',reply:'都是按工程量算。',follow:'可以在图纸上标出计费部位，再把工程量计算式附上吗？'
+   });
+   return;
+  }
   add('大额',i,'这笔大额费用能按什么清单验收？','单行报了 '+money(a)+'，没有足够依据判断单价。先确认范围与交付清单。','关于“'+r.name+'”，可以按房间列清数量、具体做法、交付内容和各项单价吗？请把另收费项目也一并标出。',{
    amount:a,kind:'large',plain:'这笔费用较大，值得先问清楚买到了什么。光看金额不能判断贵不贵。',reply:'这是个包干价，做完就行。',follow:'请把“包干”覆盖的房间和做法列在附件里。哪些情况还会另计？可以一并注明吗？'
   });
@@ -204,7 +266,11 @@ function inspect(rows,city){
  }
  if(areas.length){
   const i=areas[0],quantity=cents(areas.reduce((sum,k)=>sum+Number(rows[k].qty),0));
-  add('算术',i,'防水面积 '+quantity+' ㎡ 是怎么量的？','报价列了 '+quantity+' ㎡ 防水。先分清墙面、地面和不同涂刷部位，再核对是否重复算了同一处。','麻烦把这 '+quantity+' ㎡ 按房间拆开，标出地面面积、每段墙长和涂刷高度。门洞怎么扣、哪些部位另加，也请在图上标一下。',{
+  if(areas.some(j=>/屋面|屋顶|外墙|外立面/.test(rows[j].name))){
+   add('算术',i,'防水面积 '+quantity+' ㎡ 是怎么量的？','报价包含室外防水。请按施工部位核对净面积和附加面积。','能否分部位列出这 '+quantity+' ㎡ 的量尺记录和计算式？上翻、搭接和附加层是否另算？',{
+    kind:'exteriorWaterproof',quantity,links:areas.slice(1),plain:'覆盖多层材料时，要弄清报价按施工面积还是材料用量计算。',reply:'这是按图纸算出的面积。',follow:'麻烦标明对应图纸和各部位尺寸，列清单价已含哪些做法。'
+   });
+  }else add('算术',i,'防水面积 '+quantity+' ㎡ 是怎么量的？','报价列了 '+quantity+' ㎡ 防水。先分清墙面、地面和不同涂刷部位，再核对是否重复算了同一处。','麻烦把这 '+quantity+' ㎡ 按房间拆开，标出地面面积、每段墙长和涂刷高度。门洞怎么扣、哪些部位另加，也请在图上标一下。',{
    kind:'waterproof',quantity,links:areas.slice(1),calc:'按约定范围逐间复算。地面面积 ＋ 各段墙长 × 对应涂刷高度的合计 − 约定扣除面积 ＋ 另计面积。',
    plain:'防水有时还会做到墙上。只知道有几间卫生间，算不出应该刷多少平方米。要先看图上到底刷了哪些地方。',
    reply:'我们一直是按这个面积估的，最后再说。',follow:'那请先标注这是估算量，写明结算时怎么量、按哪一项单价计费。超过预算时先给我看明细，好吗？'
@@ -239,7 +305,8 @@ function coach(x,r){
   return tip('把垃圾装袋、搬下楼和运出小区是几件事。报价写了拆除，仍要确认是否含最后的运走和处置。','垃圾我们会清理干净。','麻烦写清楚负责清到哪里。运出小区、物业收费和最后处置是否另付？如另收，请先把总价写下来。')
  }
  if(x.cat==='规格'){
-  if(/电线/.test(s))return tip('线芯截面就是金属导体的粗细，常用平方毫米表示。只写“国标”还看不出买的是哪种线。','电线都会用符合要求的。','请按各条回路写清品牌、型号、线芯截面和用量，由负责施工的专业人员确认后再采购。');
+  if(conduit.test(norm(r.name)))return tip('保护管是穿线用的管子。核对管径、材质、接头和安装范围。','用的都是标准管。','请把管径、型号和包含的配件列在报价上，方便进场核对。');
+  if(/电线|入户线|插座线路|照明线路|设备线路/.test(s))return tip('线芯截面就是金属导体的粗细，常用平方毫米表示。只写“国标”还看不出买的是哪种线。','电线都会用符合要求的。','请按各条回路写清品牌、型号、线芯截面和用量，由负责施工的专业人员确认后再采购。');
   if(/防水/.test(s))return tip('有的报价写刷几遍，也有的写干透后形成的防水层厚度。需要和具体产品的施工说明一起核对。','我们用的都是柔性防水。','麻烦写明产品全名、型号和准备怎么刷。施工前可以一起核对包装与产品说明吗？');
   if(/乳胶漆/.test(s))return tip('同一个品牌也有很多系列。底漆是打底的一层，面漆是最后看到的颜色，分别刷几遍也要写明。','都是环保漆，颜色随便选。','可以把底漆、面漆的品牌型号和各刷几遍补上吗？如果深色另加钱，请在选色前先告诉我。');
   return tip('只有一句材料名称，很难确认进场的产品和报价时约定的是同一款。','我们会选同档次的。','先把约定的品牌、系列和规格列明。如果需要替换，可以把新型号和价格差发我确认后再买。')
