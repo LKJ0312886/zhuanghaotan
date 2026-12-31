@@ -1,10 +1,24 @@
 'use strict';
 window.QuoteImport=(()=>{
- const assets=window.QAImportAssets;
+ // In the web build load the document readers only when a file needs them.
+ // The self-contained download and source distribution already have them.
+ function loadReaders(){
+  if(window.QAImportAssets)return Promise.resolve(window.QAImportAssets);
+  return once('readers',()=>new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   const fail=()=>reject(Error('未能加载文件识别组件。请重试或粘贴报价明细。也可以使用完整离线版。'));
+   const timer=setTimeout(fail,45000);
+   script.src='vendor/import-deps.js';
+   script.onload=()=>{clearTimeout(timer);if(window.QAImportAssets)resolve(window.QAImportAssets);else fail()};
+   script.onerror=()=>{clearTimeout(timer);fail()};
+   document.head.append(script);
+  }));
+ }
  const libs=new Map();
  const utf=new TextDecoder('utf-8');
  const cls=v=>String(v??'').replace(/\uFEFF/g,'').replace(/\s+/g,' ').trim();
  async function bytes(id){
+  const assets=await loadReaders();
   if(!assets||!Object.hasOwn(assets,id))throw Error('找不到本地导入组件，请使用完整的离线版。');
   if(!globalThis.DecompressionStream)throw Error('请使用支持离线解压的新版 Chrome 或 Edge。');
   const raw=atob(assets[id]),compressed=new Uint8Array(raw.length);
@@ -60,7 +74,7 @@ window.QuoteImport=(()=>{
  function number(v){
   if(v==null)return null;
   if(typeof v==='number')return Number.isFinite(v)?v:null;
-  const s=cls(v).normalize('NFKC').replace(/^(?:人民币|¥|RMB|CNY|\$)\s*/i,'').replace(/\s*元$/,'').replace(/(?<=\d),(?=\d{3}(?:,|\.|$))/g,'');
+  const s=cls(v).normalize('NFKC').replace(/^(?:人民币|¥|RMB|CNY|\$)\s*/i,'').replace(/\s*元$/,'').replace(/(\d),(?=\d{3}(?:,|\.|$))/g,'$1');
   return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)&&Number.isFinite(Number(s))?Number(s):null
  }
 
@@ -417,7 +431,7 @@ window.QuoteImport=(()=>{
   const pre=prep(c);
   const result=await timeout(worker.recognize(c,{}, {text:true,tsv:true}),90,'图片识别耗时过长。建议裁切到表格范围，分张重试。');
   const records=ocrCells(result.data,pre);
-  for(const r of records)r.cells=r.cells.map(v=>v.replace(/^[“”‘’]+|[“”‘’]+$/g,'').replace(/(?<=\d)[xX](?=\d)/g,'×'));
+  for(const r of records)r.cells=r.cells.map(v=>v.replace(/^[“”‘’]+|[“”‘’]+$/g,'').replace(/(\d)[xX](?=\d)/g,'$1×'));
   // Reread only questionable numeric cells using an independent thresholded image.
   // Never manufacture a cell by multiplication. The original OCR transcription stays in raw.
   const map=records.map(r=>header(r.cells)).find(Boolean),indices=[map?.qty,map?.price,map?.amount];
@@ -550,6 +564,10 @@ window.QuoteImport=(()=>{
   if(file.size>35*1024*1024)throw Error('单个文件不能超过 35 MB，请压缩或拆分后重试。');
   const ext=String(file.name||'').split('.').at(-1).toLowerCase();
   try{
+   if(!window.QAImportAssets&&/^(jpg|jpeg|png|webp|bmp|xlsx|xls|xlsm|xlsb|ods|pdf)$/.test(ext)){
+    notify('正在加载文件识别组件，报价文件留在本机…');
+    await loadReaders();
+   }
    if(/^(jpg|jpeg|png|webp|bmp)$/.test(ext))return await imageFile(file,notify);
    if(!/^(xlsx|xls|xlsm|xlsb|ods|csv|txt|tsv|pdf)$/.test(ext))throw Error('请选择 Excel、PDF、图片、CSV 或文本报价。');
    const data=new Uint8Array(await file.arrayBuffer());

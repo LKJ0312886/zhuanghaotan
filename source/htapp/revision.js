@@ -234,7 +234,7 @@ window.Revision=(()=>{
       }
       return result('review','新版未见原行，先核对是否漏页、改名或合并。')
     }
-    const text=String(b.name+' '+(b.note||'')).normalize('NFKC').replace(/\s/g,'').replace(/(?<=\d),(?=\d{3}\b)/g,'');
+    const text=String(b.name+' '+(b.note||'')).normalize('NFKC').replace(/\s/g,'').replace(/(\d),(?=\d{3}\b)/g,'$1');
     if(kind==='remove'){
       if(priceOf(b)===0&&valid)return result('ok','新版列价为零，请再核对范围。');
       return result('miss','新版仍有这项单列费用，合价 '+fmt(priceOf(b))+'。')

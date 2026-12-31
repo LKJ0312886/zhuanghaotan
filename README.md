@@ -2,7 +2,9 @@
 
 签约前，把装修公司改过的报价和谈好的条件逐项对照。
 
-[在线试用](https://lkj0312886.github.io/zhuanghaotan/)　[观看两分钟演示](https://lkj0312886.github.io/zhuanghaotan/watch.html)　[项目书 PDF](course/装好谈-应用创新项目书.pdf)　[项目书 Word](course/装好谈-应用创新项目书.docx)
+[免登录试用](https://lkj0312886.github.io/zhuanghaotan/)　[观看两分钟演示](https://lkj0312886.github.io/zhuanghaotan/watch.html)　[项目书 PDF](course/装好谈-应用创新项目书.pdf)　[项目书 Word](course/装好谈-应用创新项目书.docx)
+
+在聊天预览里点不开时，将 https://lkj0312886.github.io/zhuanghaotan/ 复制到浏览器。无需注册，首页可跳过教程。
 
 ## 先用一份公开报价试试
 
@@ -67,7 +69,7 @@ node 资料/日常承诺测试.cjs
 node 资料/改价与承诺复核.cjs
 ```
 
-构建产物为 `source/装好谈-装修报价与谈判助手.html`，与 `docs/index.html` 内容一致。安装 Playwright 和 Chromium 后还能运行 `开发工具/ht-guide-test.cjs` 和 `开发工具/ht-account-test.cjs`。浏览器测试包含跳过教程、账号隔离、加密备份、进度恢复、复审和文件导出入口。
+在 source 目录运行 `python -B 开发工具/ht-build.py --pages ../docs` 可同时生成轻量首页和单文件离线版。线上首页按需读取识别组件和房屋页面。离线文件与 `docs/offline.html` 一致。安装 Playwright 和 Chromium 后还能运行 `开发工具/ht-guide-test.cjs` 和 `开发工具/ht-account-test.cjs`。浏览器测试包含跳过教程、账号隔离、加密备份、进度恢复、复审和文件导出入口。
 
 [公开预算导入测试](source/资料/公开预算导入测试.cjs)附原始文件链接、拆页步骤和逐行参考值。两张表来自同一个政府采购项目，用于检查文字版 PDF 的列和金额。模拟议价用例单独核验。没有用这些数据推算真实住宅的识别准确率或节省金额。
 

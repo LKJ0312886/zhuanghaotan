@@ -21,7 +21,7 @@ button:focus-visible,button:hover,button[aria-current=true]{color:white;backgrou
 <nav aria-label="跳到片段">
 <button data-t="0">00:00　两版报价</button><button data-t="12.24">00:12　只有总价</button><button data-t="32.12">00:32　查重复费用</button><button data-t="53.48">00:53　打包价与明细</button><button data-t="78.68">01:19　管理费上涨</button><button data-t="106.76">01:47　签约前的约定</button>
 </nav>
-<footer><a href="demo.mp4" download="装好谈-签约实战演示.mp4">下载视频（约 19 MB）</a><span><a href="https://github.com/LKJ0312886/zhuanghaotan">查看源码和项目书</a><a href="./index.html" download="装好谈-装修报价与谈判助手.html">下载离线版</a></span></footer>
+<footer><a href="demo.mp4" download="装好谈-签约实战演示.mp4">下载视频（约 19 MB）</a><span><a href="https://github.com/LKJ0312886/zhuanghaotan">查看源码和项目书</a><a href="./offline.html" download="装好谈-装修报价与谈判助手.html">下载离线版</a></span></footer>
 </main><script>
 const film=document.querySelector('video'),buttons=[...document.querySelectorAll('[data-t]')];
 buttons.forEach(b=>b.addEventListener('click',()=>{film.currentTime=Number(b.dataset.t);film.play().catch(()=>{})}));

@@ -286,4 +286,7 @@
  };
  window.addEventListener('pageshow',e=>{if(e.persisted&&current)location.reload()});
  switchTo(null,'');
+ window.quoteDeskReady=true;
+ const help=document.getElementById('openHelp');
+ if(help)help.hidden=true;
 })();
